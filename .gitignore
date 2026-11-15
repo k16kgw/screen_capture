@@ -1,0 +1,10 @@
+.DS_Store
+/.build/
+/build/
+/.swiftpm/
+*.xcodeproj/xcuserdata/
+# 実録画のプロジェクトには画面内容が含まれるため、誤ってコミットしない
+*.lecturecapture/
+!Samples/*.lecturecapture/
+Samples/*.lecturecapture/exports/
+/dist/

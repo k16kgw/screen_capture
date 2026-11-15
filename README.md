@@ -274,3 +274,122 @@ LectureCapture/
 - 画面全体の収録とカーソル位置には別の座標系があり得る。画面原点が0以外の場合も、ローカルな座標に変換する。
 - アプリの権限付与のためのユーザー操作はClaude Codeが代行できない場合がある。必要な操作を明示してから先へ進む。
 - **UIだけの試作品で完了としない。** 最低でも録画、イベント取得、動画への実際の合成、MP4生成まで動く実装を優先する。
+
+## 14. 開発・起動方法
+
+### 必要環境
+
+- macOS 15 以降（Apple Silicon）
+- Swift 6 ツールチェーン（Xcode または Command Line Tools）。外部依存パッケージはありません。
+
+Xcode がなくてもビルドできるよう、Swift Package（`Package.swift`）で構成しています。Xcode がある場合は `Package.swift` を開けば、そのまま `LectureCapture` スキームを実行できます。
+
+### ビルド・起動
+
+```sh
+# アプリ（.app）を作って起動
+scripts/build_app.sh            # → build/LectureCapture.app（ad-hoc 署名）
+open build/LectureCapture.app
+
+# テスト（単体テスト＋実際にMP4/PNGを生成する統合試験）
+scripts/test.sh
+
+# 開発中に直接起動（権限の扱いが不安定になるため、通常は .app を推奨）
+swift run LectureCapture
+```
+
+### アプリアイコン
+
+`figs/` のアイコン画像（現在は `figs/LectureCapture_record.png`）から作った `Resources/AppIcon.icns` を、`scripts/build_app.sh` が `.app` に組み込みます。元画像を差し替えたときは `scripts/make_icon.sh [画像.png]` で作り直します（省略時は figs/ 内の最新の PNG。白背景なら外側を透明にし、macOS 標準の余白に合わせて各サイズを生成します）。
+
+### 他のMacで使う
+
+`scripts/package_app.sh` で、ユニバーサル版（Apple Silicon / Intel、macOS 15 以降）の `dist/LectureCapture-<版>.dmg` / `.zip` を作れます。受け取った側の初回起動手順、および Developer ID による署名・公証の方法は [docs/DISTRIBUTION.md](docs/DISTRIBUTION.md) を参照してください。
+
+### 権限の設定
+
+1. 初回起動時、［録画］タブの「画面収録」で［許可をリクエスト］を押す。
+2. **システム設定 › プライバシーとセキュリティ › 画面とシステムオーディオ収録** で LectureCapture をオンにし、アプリを再起動する。
+3. （任意）**アクセシビリティ** で LectureCapture をオンにすると、ボタン名入りの字幕を自動生成できる。未許可でも録画とクリック位置の記録はでき、字幕は「ここをクリック」になる。
+4. 画面収録の許可は **アプリの再起動後** に有効になる。設定でオンにしたら［LectureCapture を再起動］を押す。
+5. 再ビルドすると ad-hoc 署名（cdhash）が変わり、設定ではオンに見えても許可が効かなくなる。その場合はアプリの［許可情報をリセット］を押すか、`tccutil reset ScreenCapture local.lecturecapture.app` / `tccutil reset Accessibility local.lecturecapture.app` を実行して、許可し直す。
+6. 恒久対策として `scripts/create_signing_identity.sh` を一度実行すると、ローカル専用の固定証明書で署名されるようになり、再ビルドしても許可が外れない。
+
+### Google Colab を録画して MP4・MyST を作る最短手順
+
+1. Chrome で Colab を開き、通知を止め、不要なタブを閉じる。
+2. LectureCapture の［録画］で対象ディスプレイを選び、［録画開始］（⌘⇧R）。
+3. Colab を操作し、メニューバーの「録画中」から［録画を停止］。
+4. ［編集］で字幕・ズーム・ON/OFF を確認・修正する（自動保存）。
+5. ［書き出し］で［動画を書き出す］→ `exports/tutorial.mp4`、［講義ノートを書き出す］→ `exports/guide/guide.md` と `images/`。
+
+### ヘッドレスCLI（録画権限なしで試験できる）
+
+```sh
+swift build
+.build/debug/lccli sample Samples --name DemoSample               # 合成動画＋合成イベントのプロジェクトを作成
+.build/debug/lccli export-video Samples/DemoSample.lecturecapture
+.build/debug/lccli export-guide Samples/DemoSample.lecturecapture
+.build/debug/lccli set-caption Samples/DemoSample.lecturecapture event-001 "セルを実行"
+.build/debug/lccli set-enabled Samples/DemoSample.lecturecapture event-002 off
+.build/debug/lccli info Samples/DemoSample.lecturecapture
+.build/debug/lccli frame <mp4> <秒> <out.png>                      # 焼き込みの確認用
+.build/debug/lccli record <保存先> --seconds 10                    # 実録画（ターミナルに画面収録権限が必要）
+```
+
+`Samples/DemoSample.lecturecapture` は合成画面だけでできたデモ用プロジェクトなので、機密情報は含みません。実際に録画したプロジェクトは `.gitignore` で除外しています。
+
+設計は [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)、試験の結果と手動試験の手順は [docs/TESTING.md](docs/TESTING.md) を参照してください。
+
+## 15. 実装状況（2026-11-13）
+
+### 受け入れ試験のチェック
+
+| # | 項目 | 状況 |
+|---|---|---|
+| 1 | 20〜30秒の録画と再生 | 実装済み。**実機では未確認**（開発ターミナルに画面収録権限がないため。docs/TESTING.md 手動試験 A） |
+| 2 | 複数クリックが正しい順で一覧に出る | 実装済み。時刻順の整列は自動テストで確認。実際のクリック取得は未確認 |
+| 3 | AX のボタン名入り字幕と、取れないときのフォールバック | 字幕の規則とフォールバックは自動テストで確認。実アプリからの取得は未確認 |
+| 4 | 画面端でも黒い隙間や大きな位置ずれがない | 自動テスト（四隅で 2.5 倍、実 MP4 の画素検査）で確認 |
+| 5 | MP4 にクリック強調・ズーム・字幕が焼き込まれる | 自動テストで実 MP4 の画素を検査して確認。QuickTime での目視は未実施 |
+| 6 | 字幕を変えて再出力すると MP4 と手順書が変わる | 自動テストで確認 |
+| 7 | `guide.md` と画像の相対パス | 自動テストで確認。MyST ビルドでの表示は未確認 |
+| 8 | 権限拒否時に原因と対処を表示 | UI は実装済み。CLI で TCC 拒否のメッセージは確認。GUI は未確認 |
+| 9 | 入力文字列・パスワードを JSON に保存しない | 自動テストとデータモデル（キーイベントを購読せず、`AXValue` を読まない）で確認 |
+| 10 | 正式な権限許可フロー | `CGRequestScreenCaptureAccess` / `AXIsProcessTrustedWithOptions` と設定画面へのリンクのみを使用 |
+
+### 追加機能：文字入力の位置へのズーム
+
+- 録画オプション「文字を入力している位置にもズームする」（既定 ON、アクセシビリティの許可が必要）。
+- キーが押された時刻と入力カーソルの位置だけを使い、押されたキーや文字、パスワード欄での入力は記録しない。
+- 編集画面では「文字入力」のステップとして表示され、字幕（例：「『検索』入力欄に入力」）・ズーム倍率・ON/OFF を編集できる。全体設定の「入力位置ズーム」でまとめて切り替えられる。
+
+### 追加機能：時間方向のトリミング
+
+- 編集画面のプレビューの下にトリミングバーがある。開始・終了のハンドルをドラッグするか、［現在位置を開始に］［現在位置を終了に］で指定する。［操作の前後に合わせる］を押すと、録画開始直後の準備と停止操作の部分を自動で除く。
+- 元動画は変更しない（`project.json` に保存）。書き出す MP4 と手順書はこの範囲だけになり、範囲外の操作は「トリミング範囲外」と表示されて除外される。
+- CLI：`lccli set-trim <project> <開始秒> <終了秒>` または `lccli set-trim <project> auto`。
+
+### 追加機能：任意の時刻への字幕（手動字幕）
+
+- 編集画面でプレビューを止め、［現在位置に字幕を追加］（⌘K）を押すと、その時刻から3秒間の字幕ができる。右側の「字幕」タブで、文言（改行可）、開始時刻、表示秒数（［現在位置］［終了を現在位置に］ボタンでも指定可）、位置（下／上）、ON/OFF、手順書に含めるかを編集できる。
+- 同じ位置に自動字幕（操作ステップの字幕）が出ている間は手動の字幕を優先し、位置が違えば両方表示する。全体設定の「自動字幕」を OFF にしても、手動の字幕は表示される。
+- MP4 に焼き込まれ、プレビューと書き出しは同じ描画になる。手順書では、時刻順に MyST の `{note}` として差し込まれる。
+- トリミングバーには、手動字幕の表示区間がオレンジで表示される。
+- CLI：`lccli add-caption <project> <開始秒> <表示秒> <字幕> [--top] [--no-guide]` / `lccli remove-caption <project> <id>`
+
+### 追加機能：ウィンドウ単位の録画
+
+- ［録画］画面の「録画範囲」で［画面全体］／［ウィンドウ］を選ぶ。［ウィンドウ］では、開いているウィンドウ（アプリ名 — タイトル）の一覧から選ぶ。
+- 選んだウィンドウの範囲をディスプレイから切り出して録画する。範囲内に開いたメニュー・ポップアップも映る（Colab のメニュー操作などを説明するため）。録画開始時にウィンドウを前面に出し（オプション）、そのときの位置・大きさで範囲を固定する。録画中にウィンドウを動かすと範囲から外れる。
+- クリック位置・ズーム・手順書の画像は、すべてウィンドウの範囲を基準にする。範囲外のクリックは記録しない。
+- `events.json` には録画対象の種類とアプリ名だけを保存する（ウィンドウのタイトルは文書名などを含み得るため保存しない）。
+- CLI：`lccli record <保存先> --window Chrome`
+
+### 未実装・制約
+
+- P2 の機能のうち、音声、マスキング、複数ディスプレイにまたがる録画などは未実装。ウィンドウ単位の録画は「開始時の範囲を固定して切り出す」方式で、録画中のウィンドウの移動には追従しない。
+- 手順書の「同一地点のクリックの統合」は、ステップごとの［手順書］チェック（除外）で手動で行う。自動統合はない。
+- 録画は `SCRecordingOutput` ではなく、`SCStream` → `AVAssetWriter` で行う（クリックとの時刻同期を保証するため。理由は ARCHITECTURE.md）。
+- 字幕の文言は規則ベースなので、画面の状態変化（「保存しました」など）は推測しない。
+- Xcode のプロジェクトファイル（`.xcodeproj`）は作っていない（Xcode がない環境のため）。`Package.swift` を Xcode で開いて使う。

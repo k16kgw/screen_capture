@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+<rect x="28" y="28" width="968" height="968" rx="210" fill="#2B66B1"/>
+
+<!-- white camcorder, yellow record dot -->
+<rect x="207" y="306" width="468" height="412" rx="84" fill="white"/>
+<path d="M699 424 L830 340 Q858 320 858 364 L858 661 Q858 707 830 684 L699 597 Z" fill="white"/>
+<circle cx="441" cy="511" r="99" fill="#F6D247"/>
+</svg>

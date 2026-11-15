@@ -1,0 +1,87 @@
+{
+  "settings" : {
+    "captionsEnabled" : true,
+    "cursorEnabled" : true,
+    "defaultZoom" : 1.6,
+    "fps" : 30,
+    "maxOutputHeight" : 1080,
+    "maxOutputWidth" : 1920,
+    "rippleEnabled" : true,
+    "typingZoomEnabled" : true,
+    "zoomEnabled" : true
+  },
+  "steps" : [
+    {
+      "caption" : "「実行」ボタンをクリック",
+      "enabled" : true,
+      "eventID" : "event-001",
+      "includeInGuide" : true,
+      "zoom" : 1.6
+    },
+    {
+      "caption" : "「ファイル」メニューを選択",
+      "enabled" : true,
+      "eventID" : "event-002",
+      "includeInGuide" : true,
+      "zoom" : 1.6
+    },
+    {
+      "caption" : "「Save <as> *.ipynb」ボタンを右クリック",
+      "enabled" : true,
+      "eventID" : "event-003",
+      "includeInGuide" : true,
+      "zoom" : 1.6
+    },
+    {
+      "caption" : "「Save <as> *.ipynb」ボタンをクリック",
+      "enabled" : true,
+      "eventID" : "event-004",
+      "includeInGuide" : true,
+      "zoom" : 1.6
+    },
+    {
+      "caption" : "ここをクリック",
+      "enabled" : true,
+      "eventID" : "event-005",
+      "includeInGuide" : true,
+      "zoom" : 1.6
+    },
+    {
+      "caption" : "ここをダブルクリック",
+      "enabled" : true,
+      "eventID" : "event-006",
+      "includeInGuide" : true,
+      "zoom" : 1.6
+    },
+    {
+      "caption" : "ここをクリック",
+      "enabled" : true,
+      "eventID" : "event-007",
+      "includeInGuide" : true,
+      "zoom" : 1.6
+    },
+    {
+      "caption" : "ここをクリック",
+      "enabled" : true,
+      "eventID" : "event-008",
+      "includeInGuide" : true,
+      "zoom" : 1.6
+    },
+    {
+      "caption" : "「コード」リンクをクリック",
+      "enabled" : true,
+      "eventID" : "event-009",
+      "includeInGuide" : true,
+      "zoom" : 1.6
+    },
+    {
+      "caption" : "「コードセル」入力欄に入力",
+      "enabled" : true,
+      "eventID" : "event-010",
+      "includeInGuide" : true,
+      "zoom" : 1.6
+    }
+  ],
+  "title" : "サンプル：基本操作",
+  "version" : 1
+}
