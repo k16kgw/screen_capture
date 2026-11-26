@@ -1,0 +1,82 @@
+# Build the universal LectureCapture.app and publish it on GitHub Releases.
+#
+#   git tag v0.2.0 && git push origin v0.2.0   -> test, package, create release v0.2.0
+#   Actions tab > Release > Run workflow        -> test and package only (download from the run's artifacts)
+#
+# install.sh downloads releases/latest/download/LectureCapture.zip, so every release must
+# carry an asset with exactly that name (scripts/package_app.sh creates it).
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Toolchain
+        run: |
+          sw_vers
+          xcode-select -p
+          swift --version
+
+      - name: Test
+        run: scripts/test.sh
+
+      - name: Version
+        id: version
+        run: |
+          if [[ "$GITHUB_REF_TYPE" == "tag" ]]; then
+            v="${GITHUB_REF_NAME#v}"
+          else
+            v="$(plutil -extract CFBundleShortVersionString raw Resources/Info.plist)"
+          fi
+          echo "version=$v" >> "$GITHUB_OUTPUT"
+
+      - name: Package (universal, ad-hoc signed)
+        env:
+          APP_VERSION: ${{ steps.version.outputs.version }}
+          BUILD_NUMBER: ${{ github.run_number }}
+        run: scripts/package_app.sh
+
+      - name: Upload build artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: LectureCapture-${{ steps.version.outputs.version }}
+          path: |
+            dist/*.zip
+            dist/*.dmg
+          if-no-files-found: error
+
+      - name: Publish GitHub release
+        if: github.ref_type == 'tag'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          cat > notes.md <<EOF
+          ## インストール（macOS 15 以降・Apple Silicon / Intel）
+
+          ターミナルで次を実行すると、この版が /Applications に入ります（更新も同じコマンド）。
+
+          \`\`\`sh
+          curl -fsSL https://raw.githubusercontent.com/${GITHUB_REPOSITORY}/main/install.sh | bash
+          \`\`\`
+
+          ターミナルを使わない場合は \`LectureCapture-${VERSION}.dmg\` をダウンロードし、
+          同梱の「はじめにお読みください.txt」の手順に従ってください（初回のみ Gatekeeper の確認が必要です）。
+          EOF
+          assets=(dist/LectureCapture-"$VERSION".dmg dist/LectureCapture-"$VERSION".zip dist/LectureCapture.zip)
+          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+            gh release upload "$GITHUB_REF_NAME" "${assets[@]}" --clobber
+          else
+            gh release create "$GITHUB_REF_NAME" "${assets[@]}" \
+              --title "LectureCapture $VERSION" --notes-file notes.md --generate-notes
+          fi

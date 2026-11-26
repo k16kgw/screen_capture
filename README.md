@@ -2,6 +2,20 @@
 
 macOS向けの、講義用スクリーンキャスト・操作手順書作成アプリ。
 
+## インストール（macOS 15 以降・Apple Silicon / Intel）
+
+ターミナル（アプリケーション › ユーティリティ › ターミナル）に次の 1 行を貼り付けて実行します。
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/k16kgw/screen_capture/main/install.sh | bash
+```
+
+- [Releases](https://github.com/k16kgw/screen_capture/releases) のビルド済みアプリ（最新版）を `/Applications` に入れて起動します。Xcode などの開発ツールは不要で、「開発元を検証できません」の警告も出ません。
+- **更新**も同じコマンドです。**削除**は `curl -fsSL https://raw.githubusercontent.com/k16kgw/screen_capture/main/install.sh | bash -s -- --uninstall`。
+- 初回だけ、アプリの［録画］画面から「画面収録」（必要なら「アクセシビリティ」）を許可し、アプリを再起動します（[権限の設定](#権限の設定)）。
+- ターミナルを使わない場合は、Releases から `LectureCapture-<版>.dmg` をダウンロードし、同梱の「はじめにお読みください.txt」に従います（初回のみ Gatekeeper の確認が必要）。
+- 版の指定、ソースからのビルド、オフライン導入、配布版の作り方は [docs/DISTRIBUTION.md](docs/DISTRIBUTION.md) を参照してください。
+
 ## 1. 目的
 
 ブラウザやデスクトップアプリの操作を一度録画するだけで、次の2種類の成果物を作成する。
@@ -304,7 +318,7 @@ swift run LectureCapture
 
 ### 他のMacで使う
 
-`scripts/package_app.sh` で、ユニバーサル版（Apple Silicon / Intel、macOS 15 以降）の `dist/LectureCapture-<版>.dmg` / `.zip` を作れます。受け取った側の初回起動手順、および Developer ID による署名・公証の方法は [docs/DISTRIBUTION.md](docs/DISTRIBUTION.md) を参照してください。
+使う側は冒頭の[インストール](#インストールmacos-15-以降apple-silicon--intel)の 1 行だけで導入できます。配布版は、`v0.2.0` のようなタグを push すると GitHub Actions（`.github/workflows/release.yml`）がユニバーサル版をビルドして Releases に公開します。手元で作る場合は `scripts/package_app.sh` で `dist/LectureCapture-<版>.dmg` / `.zip` ができます。リリース手順、ソースからのビルド、Developer ID による署名・公証は [docs/DISTRIBUTION.md](docs/DISTRIBUTION.md) を参照してください。
 
 ### 権限の設定
 
