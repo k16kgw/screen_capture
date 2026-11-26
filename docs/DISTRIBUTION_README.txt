@@ -14,6 +14,10 @@ LectureCapture（講義用スクリーンキャスト・操作手順書作成ア
      ※ ターミナルが使える場合は次でも可:
          xattr -dr com.apple.quarantine /Applications/LectureCapture.app
 
+  ターミナルが使える場合は、dmg を使わずに次の 1 行でもインストール・更新できます
+  （警告は出ません。削除は末尾に「 -s -- --uninstall」を付けて実行）:
+    curl -fsSL https://raw.githubusercontent.com/k16kgw/screen_capture/main/install.sh | bash
+
 ■ 権限の設定（初回のみ）
   1. ［録画］画面の「画面収録」で［許可をリクエスト］→ システム設定 ›
      プライバシーとセキュリティ › 画面とシステムオーディオ収録 で LectureCapture をオン
