@@ -50,15 +50,16 @@ curl -fsSL https://raw.githubusercontent.com/k16kgw/screen_capture/main/install.
 
 ### 配布版（GitHub Releases）を公開する手順
 
-1. `Resources/Info.plist` の `CFBundleShortVersionString` を新しい版（例：`0.2.0`）に上げて commit する（アプリ内の表示はタグの版で上書きされるが、ソースと揃えておく）。
-2. タグを付けて push する。
+1. 手元の Mac で `scripts/test.sh` がすべて成功することを確認する（GitHub の macOS runner は仮想マシンで、動画のフレーム時刻の試験 `outputFrameTimesMatchSourceTimes` だけ結果が実機と異なるため、ワークフローではこの 1 件を除外している）。
+2. `Resources/Info.plist` の `CFBundleShortVersionString` を新しい版（例：`0.2.0`）に上げて commit する（アプリ内の表示はタグの版で上書きされるが、ソースと揃えておく）。
+3. タグを付けて push する。
 
    ```sh
    git tag v0.2.0
    git push origin main v0.2.0
    ```
 
-3. GitHub Actions の `Release` ワークフロー（[`.github/workflows/release.yml`](../.github/workflows/release.yml)）が、テスト → ユニバーサル版のビルド → Releases への公開を行う。公開されるファイル：
+4. GitHub Actions の `Release` ワークフロー（[`.github/workflows/release.yml`](../.github/workflows/release.yml)）が、テスト → ユニバーサル版のビルド → Releases への公開を行う。公開されるファイル：
    - `LectureCapture-<版>.dmg`：Finder で入れる人向け（方法B）
    - `LectureCapture-<版>.zip`：`install.sh --version` が取得する
    - `LectureCapture.zip`：`install.sh` が「最新版」として取得する（**この名前を変えないこと**）
